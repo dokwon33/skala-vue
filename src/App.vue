@@ -3,7 +3,21 @@ import WeatherParent from './components/WeatherParent.vue'
 </script>
 
 <template>
-  <div style="padding: 20px">
-    <WeatherParent />
-  </div>
+  <WeatherParent />
 </template>
+
+<style>
+@font-face {
+  font-family: 'Griun PolSensibility';
+  src: url('./assets/Griun_PolSensibility-Rg.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  margin: 0;
+  background: #faf6ea;
+  font-family: 'Griun PolSensibility', 'Nanum Myeongjo', serif;
+}
+</style>

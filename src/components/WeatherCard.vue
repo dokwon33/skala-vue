@@ -1,6 +1,6 @@
 <script setup>
 const props = defineProps({
-  city: {
+  region: {
     type: Object,
     required: true,
   },
@@ -12,138 +12,179 @@ const props = defineProps({
 
 const emit = defineEmits(['select-card', 'click-detail'])
 
-const statusIcon = {
-  맑음: '☀️',
-  비: '🌧️',
-  구름: '☁️',
-}
-
 const onSelect = () => {
-  emit('select-card', props.city)
+  emit('select-card', props.region)
 }
 
 const onDetail = () => {
-  emit('click-detail', props.city)
+  emit('click-detail', props.region)
 }
 </script>
 
 <template>
   <div
-    class="weather-card"
-    :class="{ active: active, hot: city.temp >= 25 }"
+    class="dialect-card"
+    :class="{ active: active }"
+    :style="{ '--region-color': region.color }"
     @click="onSelect"
   >
     <div class="card-top">
-      <h3>{{ city.name }}</h3>
-      <span class="icon">{{ statusIcon[city.status] }}</span>
+      <h3>{{ region.name }}</h3>
+      <span class="icon">{{ region.emoji }}</span>
     </div>
 
-    <p class="temp">{{ city.temp }}<span class="deg">°C</span></p>
-    <p class="status-text">{{ city.status }}</p>
+    <p class="summary">{{ region.summary }}</p>
 
-    <span class="badge" :class="city.temp >= 25 ? 'badge-hot' : 'badge-cool'">
-      <template v-if="city.temp >= 25">🔥 더움 (25도 이상)</template>
-      <template v-else>❄️ 선선함 (25도 미만)</template>
-    </span>
+    <ul class="preview">
+      <li v-for="item in region.items.slice(0, 2)" :key="item.word">
+        <span class="dialect-word">{{ item.word }}</span>
+        <span class="arrow">→</span>
+        <span class="standard-word">{{ item.standard }}</span>
+      </li>
+    </ul>
 
-    <button class="detail-btn" @click.stop="onDetail">상세보기</button>
+    <span class="badge">표현 {{ region.items.length }}개</span>
+
+    <button class="detail-btn" @click.stop="onDetail">전체 보기</button>
   </div>
 </template>
 
 <style scoped>
-.weather-card {
+.dialect-card {
   position: relative;
-  border: 1px solid #e5e7eb;
-  border-radius: 16px;
-  padding: 20px;
-  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 19px 19px;
+  background: #fffdf6;
+  border: 1.5px solid #cabfa2;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  font-family: 'Griun PolSensibility', 'Nanum Myeongjo', serif;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease,
+    border-color 0.22s ease;
 }
 
-.weather-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
-  border-color: #d1d5db;
+/* 좌상단 단청빛 모서리 장식 */
+.dialect-card::before {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  left: -1.5px;
+  width: 26px;
+  height: 26px;
+  border-top: 3px solid var(--region-color);
+  border-left: 3px solid var(--region-color);
+  opacity: 0.75;
+  transition: width 0.22s ease, height 0.22s ease;
 }
 
-.weather-card.active {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+.dialect-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 5px 6px 0 #e4dcc4;
+  border-color: #b3a583;
+}
+
+.dialect-card:hover::before {
+  width: 34px;
+  height: 34px;
+}
+
+.dialect-card:active {
+  transform: translateY(-1px);
+}
+
+.dialect-card.active {
+  border-color: var(--region-color);
+  box-shadow: 5px 6px 0 color-mix(in srgb, var(--region-color) 22%, transparent);
 }
 
 .card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .card-top h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--region-color);
 }
 
 .icon {
-  font-size: 22px;
+  font-size: 21px;
 }
 
-.temp {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -1px;
+.summary {
+  margin: 0 0 15px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #6b6350;
 }
 
-.deg {
-  font-size: 16px;
-  font-weight: 500;
-  color: #9ca3af;
-  margin-left: 2px;
+.preview {
+  list-style: none;
+  margin: 0 0 15px;
+  padding: 12px 0 0;
+  border-top: 1px dashed #d9cfb4;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
-.status-text {
-  margin: 4px 0 14px;
+.preview li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
-  color: #6b7280;
+  flex-wrap: wrap;
+}
+
+.dialect-word {
+  font-weight: 700;
+  color: #2b2620;
+}
+
+.arrow {
+  color: #c0b596;
+  font-size: 11px;
+}
+
+.standard-word {
+  color: #6b6350;
 }
 
 .badge {
-  display: inline-block;
+  align-self: flex-start;
   font-size: 11px;
-  font-weight: 600;
-  padding: 5px 10px;
-  border-radius: 999px;
-  margin-bottom: 14px;
-}
-
-.badge-hot {
-  background: #fff1f0;
-  color: #e4572e;
-}
-
-.badge-cool {
-  background: #eff8ff;
-  color: #2b7fd1;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  margin-bottom: 15px;
+  border: 1px solid color-mix(in srgb, var(--region-color) 45%, transparent);
+  color: var(--region-color);
 }
 
 .detail-btn {
+  margin-top: auto;
   display: block;
   width: 100%;
-  padding: 9px 0;
-  border: none;
-  border-radius: 10px;
-  background: #1f2933;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 10px 0;
+  border: 1.5px solid #2b2620;
+  background: transparent;
+  color: #2b2620;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   cursor: pointer;
-  transition: background 0.18s ease;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .detail-btn:hover {
-  background: #374151;
+  background: var(--region-color);
+  border-color: var(--region-color);
+  color: #fffdf6;
 }
 </style>

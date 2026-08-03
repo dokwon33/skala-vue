@@ -17,11 +17,11 @@ const onInput = (e) => {
   <div class="search-box">
     <span class="search-icon">🔍</span>
     <input
-      id="citySearch"
+      id="dialectSearch"
       type="text"
       :value="searchQuery"
       @input="onInput"
-      placeholder="도시 이름으로 검색 (예: 서울)"
+      placeholder="지역·사투리·표준어로 검색 (예: 정구지, 경상)"
     />
   </div>
 </template>
@@ -29,33 +29,36 @@ const onInput = (e) => {
 <style scoped>
 .search-box {
   position: relative;
-  margin-bottom: 8px;
 }
 
 .search-icon {
   position: absolute;
-  left: 14px;
+  left: 15px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 14px;
-  opacity: 0.5;
+  font-size: 13px;
+  opacity: 0.45;
 }
 
 .search-box input {
   width: 100%;
-  padding: 12px 14px 12px 38px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  font-size: 14px;
-  background: #f8fafc;
+  padding: 13px 15px 13px 40px;
+  border: 1.5px solid #cabfa2;
+  background: #faf7ee;
+  font-family: 'Griun PolSensibility', 'Nanum Myeongjo', serif;
+  font-size: 14.5px;
+  color: #2b2620;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.search-box input::placeholder {
+  color: #a2977c;
 }
 
 .search-box input:focus {
-  border-color: #6366f1;
-  background: #fff;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+  border-color: #2b2620;
+  background: #fffdf6;
 }
 </style>

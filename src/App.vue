@@ -1,9 +1,9 @@
 <script setup>
-import WeatherMockup from './WeatherMockup.vue'
+import WeatherParent from './components/WeatherParent.vue'
 </script>
 
 <template>
   <div style="padding: 20px">
-    <WeatherMockup  />
+    <WeatherParent />
   </div>
 </template>

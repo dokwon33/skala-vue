@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch, watchEffect } from 'vue'
 
 const weatherList = ref([
   { id: 'city_01', name: '서울', temp: 28, status: '맑음' },
@@ -13,27 +13,39 @@ const statusIcon = {
   구름: '☁️',
 }
 
-const searchKeyword = ref('')
-const selectedCity = ref('')
-const selectedMessage = ref('')
+const searchQuery = ref('')
+const selectedCityInfo = ref(null)
+const statusMessage = ref('')
 
-const filteredList = computed(() => {
-  if (!searchKeyword.value.trim()) return weatherList.value
-  return weatherList.value.filter((city) => city.name.includes(searchKeyword.value.trim()))
+// 검색 도시 (computed): searchQuery가 비어 있으면 원본 리스트, 아니면 이름이 포함된 항목만 필터링
+const filteredWeatherList = computed(() => {
+  if (!searchQuery.value.trim()) return weatherList.value
+  return weatherList.value.filter((city) => city.name.includes(searchQuery.value.trim()))
 })
 
 const onSearchInput = (e) => {
-  searchKeyword.value = e.target.value
+  searchQuery.value = e.target.value
 }
 
-const selectCity = (cityName) => {
-  selectedCity.value = cityName
-  selectedMessage.value = `${cityName}이 선택되었습니다.`
+const selectCity = (city) => {
+  selectedCityInfo.value = city
 }
 
 const showDetail = (cityName, status) => {
   window.alert(`${cityName}의 현재 날씨는 [${status}] 상태입니다.`)
 }
+
+// selectedCityInfo 감시: 상태바 문구가 바뀔 때마다 콘솔로그 출력
+watch(selectedCityInfo, (newCity) => {
+  if (!newCity) return
+  statusMessage.value = `${newCity.name}이 선택되었습니다.`
+  console.log('[watch] 상태바 문구 변경:', statusMessage.value)
+})
+
+// searchQuery 감시: 타이핑할 때마다 변하는 검색어를 콘솔로그로 추적
+watchEffect(() => {
+  console.log('[watchEffect] 검색어:', searchQuery.value)
+})
 </script>
 
 <template>
@@ -48,31 +60,31 @@ const showDetail = (cityName, status) => {
       <input
         id="citySearch"
         type="text"
-        :value="searchKeyword"
+        :value="searchQuery"
         @input="onSearchInput"
         placeholder="도시 이름으로 검색 (예: 서울)"
       />
     </div>
     <transition name="fade">
-      <p v-if="searchKeyword" class="search-hint">
-        <strong>{{ searchKeyword }}</strong> 검색 결과 {{ filteredList.length }}건
+      <p v-if="searchQuery" class="search-hint">
+        <strong>{{ searchQuery }}</strong> 검색 결과 {{ filteredWeatherList.length }}건
       </p>
     </transition>
 
     <transition name="fade">
-      <div v-if="selectedMessage" class="status-bar">
+      <div v-if="statusMessage" class="status-bar">
         <span class="status-dot"></span>
-        {{ selectedMessage }}
+        {{ statusMessage }}
       </div>
     </transition>
 
     <transition-group name="card" tag="div" class="card-list">
       <div
-        v-for="city in filteredList"
+        v-for="city in filteredWeatherList"
         :key="city.id"
         class="weather-card"
-        :class="{ active: selectedCity === city.name, hot: city.temp >= 25 }"
-        @click="selectCity(city.name)"
+        :class="{ active: selectedCityInfo?.name === city.name, hot: city.temp >= 25 }"
+        @click="selectCity(city)"
       >
         <div class="card-top">
           <h3>{{ city.name }}</h3>
@@ -93,7 +105,7 @@ const showDetail = (cityName, status) => {
       </div>
     </transition-group>
 
-    <p v-if="filteredList.length === 0" class="empty">검색 결과가 없습니다.</p>
+    <p v-if="filteredWeatherList.length === 0" class="empty">검색 결과와 일치하는 도시가 없습니다.</p>
   </div>
 </template>
 
